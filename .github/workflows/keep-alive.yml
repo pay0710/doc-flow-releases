@@ -5,12 +5,21 @@ on:
     - cron: '0 1 */3 * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   ping-supabase:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Ping Supabase Database
         run: |
           curl -fsS "https://mbbtznwruenceiglughy.supabase.co/rest/v1/app_settings?select=key&limit=1" \
             -H "apikey: sb_publishable_txfcU4THE2iJsQff0eyCFg_fSy-H61I" > /dev/null
-          echo "Supabase keep-alive ping succeeded!"
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > last-ping.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add last-ping.txt
+          git commit -m "chore: keep-alive ping" || exit 0
+          git push
